@@ -13,7 +13,6 @@ export const config = {
 	payments: {
 		weekday: 'Sun',
 		hour: 11,
-		expectedPayments: 16,
 		reminderHours: [9, 13, 17],
 		cycleDays: 7,
 	},

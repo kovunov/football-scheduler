@@ -11,7 +11,11 @@ interface PollMessage {
 
 interface TelegramUpdate {
 	update_id: number;
-	poll?: TelegramPoll;
+	poll_answer?: {
+		poll_id: string;
+		user?: { id: number };
+		option_ids: number[];
+	};
 }
 
 type TelegramResponse<T> = { ok: true; result: T } | { ok: false; description: string; error_code: number };
@@ -19,7 +23,7 @@ type TelegramResponse<T> = { ok: true; result: T } | { ok: false; description: s
 export class TelegramClient {
 	constructor(
 		private readonly token: string,
-		private readonly chatId: string,
+		readonly chatId: string,
 	) {}
 
 	private async request<T>(method: string, body: object): Promise<T> {
@@ -78,7 +82,7 @@ export class TelegramClient {
 			offset,
 			timeout: 0,
 			limit: 100,
-			allowed_updates: ['poll'],
+			allowed_updates: ['poll_answer'],
 		});
 	}
 }

@@ -1,23 +1,30 @@
 import { config } from '../config';
 import type { LocalDateTime } from '../types';
 
+const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
+
 const formatter = new Intl.DateTimeFormat('en-CA', {
 	timeZone: config.timeZone,
-	weekday: 'short',
+	calendar: 'gregory',
+	numberingSystem: 'latn',
 	year: 'numeric',
 	month: '2-digit',
 	day: '2-digit',
 	hour: '2-digit',
+	minute: '2-digit',
 	hourCycle: 'h23',
 });
 
 export function getLocalDateTime(now: Date): LocalDateTime {
 	const parts = Object.fromEntries(formatter.formatToParts(now).map(({ type, value }) => [type, value]));
+	const date = `${parts.year}-${parts.month}-${parts.day}`;
 
 	return {
-		date: `${parts.year}-${parts.month}-${parts.day}`,
-		weekday: parts.weekday,
+		date,
+		// Use the local calendar date so weekday matching never depends on localized abbreviations.
+		weekday: weekdays[new Date(`${date}T00:00:00Z`).getUTCDay()],
 		hour: Number(parts.hour),
+		minute: Number(parts.minute),
 	};
 }
 
